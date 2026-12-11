@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#f4f4f4">
+  <meta name="application-name" content="Delivery">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Delivery">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <title>Delivery</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link id="deliveryFavicon" rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" defer></script>
+</head>
+<body>
+
+  <div id="authCheckingBlock" class="auth-check-screen">
+
+    <div class="auth-check-card">
+
+      <div class="login-logo">
+        Delivery
+      </div>
+
+      <div class="auth-check-text">
+        Перевіряємо авторизацію…
+      </div>
+
+      <div class="auth-check-loader" aria-hidden="true"></div>
+
+    </div>
+
+  </div>
+
+  <div id="loginBlock" class="login-screen">
+
+    <div class="login-card">
+
+      <div class="login-logo">
+        Delivery
+      </div>
+
+      <div id="loginVersion" class="login-version"></div>
+
+      <div id="g_id_onload"
+        data-client_id="758097653129-i5cda00k5b73uudvmmalj2jdvk70t5jr.apps.googleusercontent.com"
+        data-callback="handleCredentialResponse"
+        data-auto_prompt="false">
+      </div>
+
+      <div class="g_id_signin"></div>
+
+    </div>
+
+  </div>
+
+  <div id="loader" class="hidden">
+
+    <div class="loader-boxes">
+  
+      <div class="loader-box"></div>
+      <div class="loader-box"></div>
+      <div class="loader-box"></div>
+      <div class="loader-box"></div>
+      <div class="loader-box"></div>
+  
+    </div>
+  
+  </div>
+
+  <div id="twoFactorBlock" class="two-factor-screen hidden">
+
+    <div class="two-factor-card">
+
+      <div class="two-factor-title">
+        Підтвердження 2FA
+      </div>
+
+      <input
+        id="twoFactorCode"
+        class="two-factor-code"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        placeholder="000000"
+      >
+
+      <button id="twoFactorSubmitBtn" class="two-factor-submit">
+        Підтвердити
+      </button>
+
+      <button id="twoFactorCancelBtn" class="two-factor-cancel">
+        Скасувати
+      </button>
+
+    </div>
+
+  </div>
+
+  <div id="deniedScreen" class="hidden">
+
+    <div class="denied-card">
+  
+      <div class="denied-title">
+        Немає доступу
+      </div>
+  
+      <div class="denied-text">
+        Ваш акаунт не має доступу до системи
+      </div>
+  
+    </div>
+  
+  </div>
+
+  <div id="app" class="hidden">
+
+    <div class="container">
+
+      <div class="topbar">
+
+        <div class="user-identity">
+          <img id="deliveryLogo" width="60" height="72" alt="" hidden>
+          <div id="userInfo"></div>
+        </div>
+
+        <!-- Hub is temporarily hidden; uncomment the button to restore it.
+        <button id="hubBtn" class="hub-btn">
+          Hub
+        </button>
+        -->
+      
+      </div>
+
+      <section id="adminDashboard" class="admin-dashboard hidden">
+
+        <div id="dashboardModeSwitch" class="dashboard-mode-switch hidden">
+          <button id="dashboardStatisticsButton" type="button" aria-controls="dashboardStatistics" aria-pressed="true"></button>
+          <button id="deliveryCalendarButton" type="button" aria-controls="deliveryCalendar" aria-pressed="false"></button>
+        </div>
+
+        <div id="dashboardStatistics">
+        <div class="dashboard-header">
+
+          <div class="dashboard-title">
+            Dashboard
+          </div>
+
+        </div>
+
+        <div id="dashboardResult" class="dashboard-result"></div>
+
+        <div class="dashboard-subtitle">
+          Builder
+        </div>
+
+        <div class="dashboard-period">
+
+          <label>
+            <span>Від</span>
+
+            <input
+              type="date"
+              id="dashboardFrom"
+            >
+          </label>
+
+          <label>
+            <span>До</span>
+
+            <input
+              type="date"
+              id="dashboardTo"
+            >
+          </label>
+
+        </div>
+
+        <div id="dashboardFilters" class="dashboard-filters"></div>
+
+        <div class="dashboard-actions">
+
+          <button id="addDashboardFilterBtn" class="dashboard-add-btn">
+            + Додати
+          </button>
+
+          <button id="resetDashboardBtn" class="dashboard-reset-btn" disabled>
+            Очистити
+          </button>
+
+          <button id="buildDashboardBtn" class="dashboard-build-btn" hidden>
+            Сформувати
+          </button>
+
+        </div>
+
+        <label class="dashboard-group">
+          <span>Групувати по</span>
+
+          <div class="select-wrap">
+
+            <select id="dashboardGroupBy">
+              <option value="status">
+                Field S
+              </option>
+
+              <option value="unit">
+                Field B
+              </option>
+
+              <option value="hub">
+                Field H
+              </option>
+
+              <option value="crew">
+                Field E
+              </option>
+
+              <option value="method">
+                Field D
+              </option>
+
+              <option value="destination">
+                Field C
+              </option>
+            </select>
+
+          </div>
+
+        </label>
+
+        <label class="dashboard-zero-toggle">
+          <input
+            type="checkbox"
+            id="dashboardShowZeroValues"
+          >
+
+          <span class="dashboard-zero-switch" aria-hidden="true"></span>
+
+          <span>Показати нульові</span>
+        </label>
+        </div>
+
+        <div id="deliveryCalendarHome">
+        <div id="deliveryCalendar" class="delivery-calendar hidden" aria-labelledby="deliveryCalendarButton">
+          <div class="delivery-calendar-controls">
+            <div class="delivery-calendar-period">
+              <button id="deliveryCalendarPrevious" class="delivery-calendar-arrow" type="button">‹</button>
+              <div id="deliveryCalendarDatePicker" class="delivery-calendar-date-picker">
+                <button id="deliveryCalendarRangeButton" class="delivery-calendar-range-button" type="button" aria-controls="deliveryCalendarEnd" aria-expanded="false">
+                  <span id="deliveryCalendarRange" aria-live="polite"></span>
+                  <span aria-hidden="true">▾</span>
+                </button>
+                <input id="deliveryCalendarEnd" class="delivery-calendar-date-input hidden" type="date">
+              </div>
+              <button id="deliveryCalendarNext" class="delivery-calendar-arrow" type="button">›</button>
+            </div>
+            <button id="deliveryCalendarExpand" class="delivery-calendar-action delivery-calendar-icon-button" type="button" aria-haspopup="dialog" aria-controls="deliveryCalendarExpanded">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+              </svg>
+            </button>
+          </div>
+          <details id="deliveryCalendarCategoryFilter" class="delivery-calendar-filter hidden">
+            <summary id="deliveryCalendarCategorySummary"></summary>
+            <div class="delivery-calendar-filter-content">
+              <button id="deliveryCalendarAllCategories" class="delivery-calendar-action" type="button"></button>
+              <div id="deliveryCalendarCategoryOptions" class="delivery-calendar-category-options"></div>
+            </div>
+          </details>
+          <p id="deliveryCalendarEmpty" class="delivery-calendar-empty hidden"></p>
+          <div id="deliveryCalendarScroll" class="delivery-calendar-scroll" tabindex="0" role="region" aria-labelledby="deliveryCalendarButton">
+            <table class="delivery-calendar-table" aria-labelledby="deliveryCalendarButton">
+              <colgroup><col class="delivery-calendar-destination"><col span="7"></colgroup>
+              <thead id="deliveryCalendarHead"></thead>
+              <tbody id="deliveryCalendarBody"></tbody>
+            </table>
+          </div>
+        </div>
+        </div>
+
+        <dialog id="deliveryCalendarExpanded" class="delivery-calendar-expanded" aria-labelledby="deliveryCalendarExpandedTitle">
+          <div class="delivery-calendar-dialog-header">
+            <div class="delivery-calendar-dialog-heading">
+              <img id="deliveryCalendarLogo" width="60" height="72" alt="" hidden>
+              <h2 id="deliveryCalendarExpandedTitle"></h2>
+            </div>
+            <div class="delivery-calendar-dialog-actions">
+              <div id="deliveryCalendarDaySwitch" class="delivery-calendar-day-switch hidden" role="group" aria-labelledby="deliveryCalendarExpandedTitle">
+                <button id="deliveryCalendar7Days" type="button" aria-pressed="true"></button>
+                <button id="deliveryCalendar14Days" type="button" aria-pressed="false"></button>
+              </div>
+              <button id="deliveryCalendarCollapse" class="delivery-calendar-action" type="button"></button>
+            </div>
+          </div>
+        </dialog>
+
+      </section>
+
+      <div id="toggleFormBtn" class="toggle-form-btn">
+
+        <span id="toggleFormIcon">
+          +
+        </span>
+      
+        <span id="toggleFormText">
+          Create
+        </span>
+      
+      </div>
+
+      <div id="shipmentForm" class="form hidden-form">
+
+        <div class="select-wrap">
+
+          <select id="unit">
+            <option value="" disabled selected>
+              Select B
+            </option>
+          </select>
+
+        </div>
+
+        <div class="select-wrap">
+
+          <select id="destination">
+            <option value="" disabled selected>
+              Select C
+            </option>
+          </select>
+
+        </div>
+
+        <label class="category-field">
+          <span id="categoriesLabel">
+            Categories
+          </span>
+
+          <div
+            id="categories"
+            class="category-options"
+          ></div>
+        </label>
+
+        <textarea
+          id="comment"
+          placeholder="Details"
+        ></textarea>
+
+        <input
+          id="weightKg"
+          type="text"
+          inputmode="decimal"
+          placeholder="Weight"
+        >
+
+        <button id="createBtn">
+          Create
+        </button>
+
+      </div>
+
+      <div class="shipments-header">
+
+        <div class="shipments-title">
+          List
+        </div>
+      
+        <div class="shipments-header-actions">
+
+          <button
+            id="shipmentSearchToggle"
+            class="shipment-search-toggle"
+            type="button"
+            aria-label="Пошук"
+            title="Пошук"
+            aria-expanded="false"
+          >
+            🔍
+          </button>
+
+          <button
+            id="loadBtn"
+            type="button"
+            aria-label="Оновити список"
+            title="Оновити список"
+          >
+            ↻
+          </button>
+
+          <div class="shipment-sort-menu">
+            <button
+              id="shipmentSortToggle"
+              class="shipment-sort-toggle"
+              type="button"
+              aria-label="Сортування списку"
+              title="Сортування"
+              aria-expanded="false"
+            >
+              ⇅
+            </button>
+
+            <div
+              id="shipmentSortPopover"
+              class="shipment-sort-popover hidden"
+              role="menu"
+              aria-label="Сортування списку"
+            >
+              <div class="shipment-sort-popover-title">
+                Сортувати список
+              </div>
+
+              <button
+                type="button"
+                class="shipment-sort-option"
+                data-sort-mode="createdAt"
+                role="menuitemradio"
+                aria-checked="true"
+              >
+                <span class="shipment-sort-check">✓</span>
+                <span>За датою створення замовлення</span>
+              </button>
+
+              <button
+                type="button"
+                class="shipment-sort-option"
+                data-sort-mode="sentAt"
+                role="menuitemradio"
+                aria-checked="false"
+              >
+                <span class="shipment-sort-check">✓</span>
+                <span>За датою доставки</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      
+      </div>
+
+      <div
+        id="shipmentSearchPanel"
+        class="shipment-search-panel"
+        aria-hidden="true"
+      >
+
+        <div class="shipment-search-box">
+
+          <input
+            id="shipmentSearchInput"
+            type="search"
+            placeholder="Search"
+            autocomplete="off"
+          >
+
+          <div id="shipmentSearchCount" class="shipment-search-count"></div>
+
+        </div>
+
+      </div>
+
+      <div id="listFilterNotice" class="list-filter-notice hidden" tabindex="-1">
+
+        <span id="listFilterText"></span>
+
+        <button id="clearListFilterBtn">
+          Очистити
+        </button>
+
+      </div>
+
+      <div id="shipmentsLoader" class="hidden">
+
+        <div class="loader-boxes">
+      
+          <div class="loader-box"></div>
+          <div class="loader-box"></div>
+          <div class="loader-box"></div>
+          <div class="loader-box"></div>
+          <div class="loader-box"></div>
+      
+        </div>
+      
+      </div>
+
+      <div id="shipments"></div>
+
+    </div>
+
+  </div>
+
+  <button id="scrollTopBtn" class="hidden">
+    ˄
+  </button>
+
+  <div id="toast"></div>
+
+  <div id="deleteShipmentModal" class="delete-modal hidden">
+
+    <div class="delete-modal-card">
+
+      <div id="deleteModalConfirmStep" class="delete-modal-step">
+
+        <div class="delete-modal-title">
+          Delete item?
+        </div>
+
+        <div id="deleteModalSummary" class="delete-modal-text"></div>
+
+        <div class="delete-modal-actions">
+
+          <button
+            id="deleteModalCancelBtn"
+            class="delete-modal-btn secondary"
+            type="button"
+          >
+            Скасувати
+          </button>
+
+          <button
+            id="deleteModalNextBtn"
+            class="delete-modal-btn danger"
+            type="button"
+          >
+            Видалити
+          </button>
+
+        </div>
+
+      </div>
+
+      <div id="deleteModalReasonStep" class="delete-modal-step hidden">
+
+        <div class="delete-modal-title">
+          Delete reason
+        </div>
+
+        <div class="delete-modal-text">
+          Add a reason. Minimum 5 characters.
+        </div>
+
+        <textarea
+          id="deleteReasonInput"
+          class="delete-reason-input"
+          maxlength="500"
+          placeholder="Reason"
+        ></textarea>
+
+        <div id="deleteReasonCounter" class="delete-reason-counter">
+          0 / 500
+        </div>
+
+        <div class="delete-modal-actions">
+
+          <button
+            id="deleteModalBackBtn"
+            class="delete-modal-btn secondary"
+            type="button"
+          >
+            Назад
+          </button>
+
+          <button
+            id="deleteModalSubmitBtn"
+            class="delete-modal-btn danger"
+            type="button"
+          >
+            Delete item
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div id="sessionWarning" class="session-warning hidden">
+
+    <div id="sessionWarningText" class="session-warning-text">
+      Сесія завершиться через 5 хвилин
+    </div>
+  
+    <button id="reloadWarningBtn">
+      Увійти знову
+    </button>
+  
+  </div>
+
+  <div id="sessionExpired" class="session-expired hidden">
+
+    <div class="session-expired-card">
+  
+      <div class="session-expired-title">
+        Сесія завершилась
+      </div>
+  
+      <div class="session-expired-text">
+        Увійдіть знову для продовження роботи
+      </div>
+  
+      <button id="reloadSessionBtn">
+        Увійти знову
+      </button>
+  
+    </div>
+  
+  </div>
+
+  <script src="utils.js"></script>
+  <script src="dashboard_export.js"></script>
+  <script src="delivery_calendar.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
